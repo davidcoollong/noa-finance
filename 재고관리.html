@@ -221,7 +221,7 @@ window.doLogin = async function() {
 window.doLogout=function(){if(confirm('로그아웃 하시겠습니까?')){sessionStorage.removeItem(_SESSION_KEY);location.reload();}};
 (function(){const s=_getSession();if(s&&Date.now()<s.expires)_showUser(s.name);})();
 
-const _FB_CFG={apiKey:"AIzaSyBvLd4BtsmxTe2P0ZTNTBLmYTQPQGtCwYg",authDomain:"noaark-f8f75.firebaseapp.com",projectId:"noaark-f8f75",storageBucket:"noaark-f8f75.firebasestorage.app",messagingSenderId:"120494768831",appId:"1:120494768831:web:placeholder"};
+const _FB_CFG={apiKey:"AIzaSyBvLd4BtsmxTe2P0ZTNTBLmYTQPQGtCwYg",authDomain:"noaark-f8f75.firebaseapp.com",projectId:"noaark-f8f75",storageBucket:"noaark-f8f75.firebasestorage.app",messagingSenderId:"497213476251",appId:"1:497213476251:web:64b118a76adb76f7ff653e"};
 if(!firebase.apps.length)firebase.initializeApp(_FB_CFG);
 const db=firebase.firestore();
 
@@ -231,7 +231,8 @@ let editId=null;
 function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 async function save(){
-  await db.collection('noa_data').doc('inventory').set({items,updatedAt:new Date().toISOString()});
+  try{await db.collection('noa_data').doc('inventory').set({items,updatedAt:new Date().toISOString()});}
+  catch(e){console.error('저장 실패',e);alert('저장에 실패했습니다: '+e.message);}
 }
 
 async function init(){

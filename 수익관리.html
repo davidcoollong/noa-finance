@@ -171,7 +171,6 @@ body{font-family:'Pretendard',-apple-system,sans-serif;font-size:14px;background
 .proj-summary-card{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
@@ -234,21 +233,14 @@ async function _sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEnco
 function _gs(){try{return JSON.parse(sessionStorage.getItem(_SK));}catch(e){return null;}}
 function _ss(u){sessionStorage.setItem(_SK,JSON.stringify({username:u.username,name:u.name,role:u.role,expires:Date.now()+_TTL}));}
 function _show(name){const ov=document.getElementById('auth-overlay');if(ov)ov.remove();document.getElementById('user-name-display').textContent=name;init();}
-window.doLogin=async function(){const u=document.getElementById('auth-user').value.trim(),p=document.getElementById('auth-pass').value;if(!u||!p){document.getElementById('auth-err').textContent='아이디와 비밀번호를 입력해주세요.';return;}const h=await _sha(p);const user=_lu().find(x=>x.username===u&&x.hash===h);if(user){_ss(user);await _ensureFirebaseAuth();_show(user.name);}else{document.getElementById('auth-err').textContent='아이디 또는 비밀번호가 올바르지 않습니다.';document.getElementById('auth-pass').value='';}};
-window.doLogout=function(){if(confirm('로그아웃 하시겠습니까?')){sessionStorage.removeItem(_SK);auth.signOut().catch(()=>{});location.reload();}};
+window.doLogin=async function(){const u=document.getElementById('auth-user').value.trim(),p=document.getElementById('auth-pass').value;if(!u||!p){document.getElementById('auth-err').textContent='아이디와 비밀번호를 입력해주세요.';return;}const h=await _sha(p);const user=_lu().find(x=>x.username===u&&x.hash===h);if(user){_ss(user);_show(user.name);}else{document.getElementById('auth-err').textContent='아이디 또는 비밀번호가 올바르지 않습니다.';document.getElementById('auth-pass').value='';}};
+window.doLogout=function(){if(confirm('로그아웃 하시겠습니까?')){sessionStorage.removeItem(_SK);location.reload();}};
 
 // ─────────────────── Firebase ───────────────────
-const _FB={apiKey:"AIzaSyBvLd4BtsmxTe2P0ZTNTBLmYTQPQGtCwYg",authDomain:"noaark-f8f75.firebaseapp.com",projectId:"noaark-f8f75",storageBucket:"noaark-f8f75.firebasestorage.app",messagingSenderId:"497213476251",appId:"1:497213476251:web:0836465dd2820216ff653e"};
+const _FB={apiKey:"AIzaSyBvLd4BtsmxTe2P0ZTNTBLmYTQPQGtCwYg",authDomain:"noaark-f8f75.firebaseapp.com",projectId:"noaark-f8f75",storageBucket:"noaark-f8f75.firebasestorage.app",messagingSenderId:"497213476251",appId:"1:497213476251:web:64b118a76adb76f7ff653e"};
 if(!firebase.apps.length)firebase.initializeApp(_FB);
 const db=firebase.firestore();
-const auth=firebase.auth();
-
-async function _ensureFirebaseAuth(){
-  if(auth.currentUser)return;
-  try{await auth.signInAnonymously();}catch(e){console.warn('Firebase anon auth failed',e);}
-}
-
-(function(){const s=_gs();if(s&&Date.now()<s.expires){_ensureFirebaseAuth().then(()=>_show(s.name));}})();
+(function(){const s=_gs();if(s&&Date.now()<s.expires)_show(s.name);})();
 
 // ─────────────────── Exchange rates ───────────────────
 let FX={CNY:195,USD:1380,loadedAt:0};
@@ -309,7 +301,6 @@ function migrateProject(p){
 // ─────────────────── Save/Load ───────────────────
 async function saveProjects(){
   try{
-    await _ensureFirebaseAuth();
     await db.collection('noa_data').doc('profit_projects').set({
       projects:JSON.stringify(projects),
       updatedAt:Date.now()

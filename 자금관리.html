@@ -317,7 +317,7 @@ window.doLogin=async function(){const u=document.getElementById('auth-user').val
 window.doLogout=function(){if(confirm('로그아웃 하시겠습니까?')){sessionStorage.removeItem(_SK);location.reload();}};
 
 // ─────────────────── Firebase ───────────────────
-const _FB={apiKey:"AIzaSyBvLd4BtsmxTe2P0ZTNTBLmYTQPQGtCwYg",authDomain:"noaark-f8f75.firebaseapp.com",projectId:"noaark-f8f75",storageBucket:"noaark-f8f75.firebasestorage.app",messagingSenderId:"120494768831",appId:"1:120494768831:web:placeholder"};
+const _FB={apiKey:"AIzaSyBvLd4BtsmxTe2P0ZTNTBLmYTQPQGtCwYg",authDomain:"noaark-f8f75.firebaseapp.com",projectId:"noaark-f8f75",storageBucket:"noaark-f8f75.firebasestorage.app",messagingSenderId:"497213476251",appId:"1:497213476251:web:64b118a76adb76f7ff653e"};
 if(!firebase.apps.length)firebase.initializeApp(_FB);
 const db=firebase.firestore();
 // Auto-login MUST run after Firebase init so db is available when init() calls db.collection()
@@ -376,7 +376,8 @@ function getIncome(arr){return arr.filter(e=>e.type==='income').reduce((s,e)=>s+
 function getExpense(arr){return arr.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);}
 
 async function saveDB(){
-  await db.collection('noa_data').doc('finance').set({entries:DB.entries,fixed:FX,updatedAt:new Date().toISOString()},{merge:true});
+  try{await db.collection('noa_data').doc('finance').set({entries:DB.entries,fixed:FX,updatedAt:new Date().toISOString()},{merge:true});}
+  catch(e){console.error('저장 실패',e);}
 }
 
 async function init(){
